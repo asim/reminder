@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 import zipfile
@@ -15,12 +16,23 @@ class PlainText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts = []
         self.skip = 0
+        self.spans = []
     def handle_starttag(self, tag, attrs):
+        if tag == 'span':
+            self.spans.append((len(self.parts), not attrs and not self.skip))
         if tag in {'script', 'style', 'iframe', 'object', 'svg'}:
             self.skip += 1
         if tag in {'p', 'div', 'br', 'li', 'h2', 'h3', 'h4', 'blockquote'} and not self.skip:
             self.parts.append('\n')
     def handle_endtag(self, tag):
+        if tag == 'span' and self.spans:
+            start, marker = self.spans.pop()
+            # QUL's quoted verses use bare spans containing only (verse number).
+            # Do not split ordinary inline explanations or references like (67:2).
+            if marker and re.fullmatch(r'\([0-9]+\)', ''.join(self.parts[start:])):
+                if start and self.parts[start - 1] and not self.parts[start - 1][-1].isspace():
+                    self.parts.insert(start, ' ')
+                self.parts.append('\n')
         if tag in {'script', 'style', 'iframe', 'object', 'svg'} and self.skip:
             self.skip -= 1
         if tag in {'p', 'div', 'li', 'h2', 'h3', 'h4', 'blockquote'} and not self.skip:
