@@ -1,3 +1,4 @@
+import { useQuranSettings } from '~/components/quran/reading-settings';
 import { ExplainButton } from '~/components/quran/explain-button';
 import { collectionFromPath, collectionTitle, hadithPath } from '~/utils/hadith-collection';
 import { readingMeta } from '~/utils/reading-meta';
@@ -23,6 +24,7 @@ export async function clientLoader(props: Route.LoaderArgs) {
 }
 
 export default function HadithBook() {
+  const { textStyle } = useQuranSettings();
   const params = useParams();
   const collection = collectionFromPath(useLocation().pathname);
   const prefix = hadithPath(collection);
@@ -58,9 +60,9 @@ export default function HadithBook() {
           const currentScrollTop = scrollContainer.scrollTop;
           const targetScrollTop = currentScrollTop + relativeTop - 100;
 
-          scrollContainer.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
+          scrollContainer.scrollTo({ top: targetScrollTop, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
         } else {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          element.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
         }
       }, 100);
     }
@@ -86,7 +88,7 @@ export default function HadithBook() {
   }, [book.hadiths, searchQuery]);
 
   return (
-    <div className='max-w-4xl mx-auto w-full mb-8 sm:mb-12 flex-grow p-0 lg:p-8'>
+    <div style={textStyle} className='hadith-reader max-w-4xl mx-auto w-full mb-8 sm:mb-12 flex-grow p-0 lg:p-8'>
       <div className='flex justify-end mt-0 sm:mt-6 md:mt-8'>
         <ShareButton
           title={`${book.name} - ${title}`}
@@ -148,14 +150,14 @@ export default function HadithBook() {
               {arabicText && (
                 <div
                   lang='ar' dir='rtl'
-                  className='text-xl sm:text-2xl md:text-3xl leading-loose font-arabic text-right text-gray-800 border-b border-gray-100 pb-4'
+                  className='hadith-arabic text-xl sm:text-2xl md:text-3xl leading-loose font-arabic text-right text-gray-800 border-b border-gray-100 pb-4'
                 >
                   {arabicText}
                 </div>
               )}
 
               {/* English translation */}
-              <p className='text-gray-800 text-base sm:text-lg leading-relaxed'>
+              <p className='hadith-translation text-gray-800 text-base sm:text-lg leading-relaxed'>
                 {englishText || 'English translation is unavailable in this source.'}
               </p>
               <div className='flex items-center justify-between mt-2 gap-2'>

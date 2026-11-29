@@ -137,3 +137,41 @@
 .explanation-dialog {
   max-width: 40rem;
 }
+
+/* Keyboard navigation remains visible on both light and dark surfaces. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  color: #000;
+  background: #fff;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: translateY(0); }
+.hadith-reader .hadith-arabic {
+  font-size: calc(1.25rem * var(--quran-arabic-scale, 1));
+}
+.hadith-reader .hadith-translation {
+  font-size: calc(1rem * var(--quran-english-scale, 1));
+}
+@media (min-width: 640px) {
+  .hadith-reader .hadith-arabic { font-size: calc(1.5rem * var(--quran-arabic-scale, 1)); }
+  .hadith-reader .hadith-translation { font-size: calc(1.125rem * var(--quran-english-scale, 1)); }
+}
+@media (min-width: 768px) {
+  .hadith-reader .hadith-arabic { font-size: calc(1.875rem * var(--quran-arabic-scale, 1)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

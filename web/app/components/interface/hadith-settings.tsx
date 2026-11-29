@@ -1,3 +1,4 @@
+import { ReadingTextSizes } from '~/components/quran/reading-settings';
 import { Settings, X } from 'lucide-react';
 import { useId, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
@@ -25,6 +26,7 @@ export function HadithSettings() {
         <button type='button' aria-label='Close Hadith settings' onClick={() => dialog.current?.close()} className='p-2 rounded hover:bg-gray-100'><X className='size-5' /></button>
       </div>
       <div className='space-y-5'>
+        <ReadingTextSizes />
         <label className='block text-sm'>
           <span className='block mb-2 font-medium'>Collection</span>
           <select aria-label='Collection' className={selectClass} value={collectionFromPath(location.pathname)} onChange={event => {
