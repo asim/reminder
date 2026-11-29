@@ -16,16 +16,17 @@ export default function AppLayout() {
     );
 
   return (
-    <QuranSettingsProvider><div className='flex flex-col h-screen overflow-hidden'>
-      <div className='w-full text-sm py-2 px-2 bg-black text-white flex flex-row items-center gap-1 flex-shrink-0'>
+    <QuranSettingsProvider><div className='flex flex-col h-dvh overflow-hidden'>
+      <a href='#main-content' className='skip-link' onClick={event => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Skip to content</a>
+      <nav aria-label='Main navigation' className='w-full text-sm py-2 px-2 bg-black text-white flex flex-row flex-wrap items-center gap-1 flex-shrink-0'>
         {/* Left-aligned reminder link with R logo */}
         <div className="inline-block order-1">
-          <a href="/" className="border border-gray-600 rounded px-2 py-1 hover:border-gray-400 transition-colors">
+          <a aria-label="Reminder home" href="/" className="border border-gray-600 rounded px-2 py-1 hover:border-gray-400 transition-colors">
             &nbsp;R&nbsp;
           </a>
         </div>
         {/* Centered nav links */}
-        <div className="flex-1 flex flex-row justify-center gap-1 order-2">
+        <div className="flex-1 flex flex-row flex-wrap justify-center gap-1 order-2">
           <NavLink className={buttonClass} to='/home'>
             Home
           </NavLink>
@@ -46,6 +47,7 @@ export default function AppLayout() {
         <div className='hidden lg:flex items-center gap-2 order-3'>
           {canInstall && (
             <button
+              aria-label="Install Reminder"
               onClick={install}
               className='bg-white text-black hover:opacity-80 flex items-center gap-1 px-2 py-0.5 rounded-md text-xs transition-colors'
             >
@@ -65,13 +67,14 @@ export default function AppLayout() {
         <div className='lg:hidden flex items-center gap-1 ml-auto order-4'>
           {canInstall && (
             <button
+              aria-label="Install Reminder"
               onClick={install}
               className='bg-white text-black hover:opacity-80 flex items-center gap-1 px-2 py-0.5 rounded-md text-xs transition-colors'
             >
               <Download className='size-3' />
             </button>
           )}
-          <NavLink to='/bookmarks' className={buttonClass}>
+          <NavLink aria-label='Bookmarks' to='/bookmarks' className={buttonClass}>
             <Bookmark className='size-3' />
           </NavLink>
           <NavLink to='/search' className={buttonClass}>
@@ -79,10 +82,10 @@ export default function AppLayout() {
             Ask
           </NavLink>
         </div>
-      </div>
-      <div className='flex-1 overflow-y-auto'>
+      </nav>
+      <main id='main-content' tabIndex={-1} className='flex-1 min-h-0 overflow-y-auto'>
         <Outlet />
-      </div>
+      </main>
     </div></QuranSettingsProvider>
   );
 }

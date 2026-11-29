@@ -26,7 +26,7 @@ const defaults: Preferences = {
 const storageKey = 'quran-reading-settings';
 const validMode = (v: unknown): v is ViewMode => ['translation', 'arabic', 'english'].includes(String(v));
 const validTranslation = (v: unknown): v is Translation => v === 'khattab' || v === 'asad' || v === 'sahih';
-const validSize = (v: unknown) => typeof v === 'number' && [80, 100, 120, 140, 160].includes(v);
+const validSize = (v: unknown) => typeof v === 'number' && [80, 100, 120, 140, 160, 180, 200].includes(v);
 function savedPreferences(): Preferences {
   if (typeof window === 'undefined') return defaults;
   try {
@@ -89,8 +89,8 @@ export function QuranSettingsProvider({ children }: { children: ReactNode }) {
     return () => cancelAnimationFrame(frame);
   }, [location.key]);
   function update(patch: Partial<Preferences>) {
-    // List ordering is a local preference; changing it must not navigate the reader.
-    if (Object.keys(patch).length === 1 && patch.chapterOrder !== undefined) {
+    // Local preferences do not change the passage URL.
+    if (Object.keys(patch).every(key => ['chapterOrder', 'arabicSize', 'englishSize'].includes(key))) {
       const next = { ...settings, ...patch };
       setSaved(next);
       if (pending) setPending({ ...pending, settings: next });
@@ -181,14 +181,7 @@ export function ReadingSettings() {
           </select>
         </label>
         <TafsirSelect />
-        <div className='grid grid-cols-2 gap-4'>
-          {(['arabicSize', 'englishSize'] as const).map(key => <label key={key} className='text-sm'>
-            <span className='block mb-2 font-medium'>{key === 'arabicSize' ? 'Arabic text size' : 'English text size'}</span>
-            <select aria-label={key === 'arabicSize' ? 'Arabic text size' : 'English text size'} className={selectClass} value={settings[key]} onChange={e => update({ [key]: Number(e.target.value) })}>
-              {[80, 100, 120, 140, 160].map(size => <option key={size} value={size}>{size === 100 ? 'Default' : `${size}%`}</option>)}
-            </select>
-          </label>)}
-        </div>
+        <ReadingTextSizes />
         <fieldset className='border-t border-gray-100 pt-3'>
           <legend className='sr-only'>Reading aids</legend>
           {([
@@ -208,4 +201,20 @@ export function ReadingSettings() {
       </div>
     </dialog>
   </>;
+}
+
+// Shared by the Quran and Hadith settings; preferences persist across both readers.
+export function ReadingTextSizes() {
+  const { settings, update } = useQuranSettings();
+  const selectClass = 'w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm';
+  return (
+        <div className='grid grid-cols-2 gap-4'>
+          {(['arabicSize', 'englishSize'] as const).map(key => <label key={key} className='text-sm'>
+            <span className='block mb-2 font-medium'>{key === 'arabicSize' ? 'Arabic text size' : 'English text size'}</span>
+            <select aria-label={key === 'arabicSize' ? 'Arabic text size' : 'English text size'} className={selectClass} value={settings[key]} onChange={e => update({ [key]: Number(e.target.value) })}>
+              {[80, 100, 120, 140, 160, 180, 200].map(size => <option key={size} value={size}>{size === 100 ? 'Default' : `${size}%`}</option>)}
+            </select>
+          </label>)}
+        </div>
+  );
 }
