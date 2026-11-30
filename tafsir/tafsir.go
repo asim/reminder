@@ -5,6 +5,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -37,6 +38,10 @@ type Collection struct {
 
 var once sync.Once
 var bundled *Collection
+
+// Restore verse breaks lost when the bundled Ibn Kathir HTML was converted to text.
+var joinedVerseEnding = regexp.MustCompile(`(\([0-9]+\))([\p{L}"“])`)
+var attachedVerseNumber = regexp.MustCompile(`(\S)(\([0-9]+\))(\n|$)`)
 
 // Load parses the embedded corpus once. No network, extraction or model call.
 func Load() *Collection {
@@ -88,6 +93,16 @@ func Parse(data []byte, edition Edition) (*Collection, error) {
 		}
 		if err := json.Unmarshal(value, &entry); err != nil || strings.TrimSpace(entry.Text) == "" {
 			return nil, fmt.Errorf("invalid passage %s", ref)
+		}
+		if edition.ID == "ibn-kathir-en" {
+			// The opening paragraph contains the verse text. Later paragraphs
+			// can contain numbered commentary lists.
+			verseBlock, commentary, hasCommentary := strings.Cut(entry.Text, "\n\n")
+			verseBlock = joinedVerseEnding.ReplaceAllString(verseBlock, "$1\n\n$2")
+			entry.Text = attachedVerseNumber.ReplaceAllString(verseBlock, "$1 $2$3")
+			if hasCommentary {
+				entry.Text += "\n\n" + commentary
+			}
 		}
 		p := &Passage{Ref: ref, Text: entry.Text}
 		c.byVerse[ref] = p
