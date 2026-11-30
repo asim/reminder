@@ -95,8 +95,14 @@ func Parse(data []byte, edition Edition) (*Collection, error) {
 			return nil, fmt.Errorf("invalid passage %s", ref)
 		}
 		if edition.ID == "ibn-kathir-en" {
-			entry.Text = joinedVerseEnding.ReplaceAllString(entry.Text, "$1\n\n$2")
-			entry.Text = attachedVerseNumber.ReplaceAllString(entry.Text, "$1 $2$3")
+			// The opening paragraph contains the verse text. Later paragraphs
+			// can contain numbered commentary lists.
+			verseBlock, commentary, hasCommentary := strings.Cut(entry.Text, "\n\n")
+			verseBlock = joinedVerseEnding.ReplaceAllString(verseBlock, "$1\n\n$2")
+			entry.Text = attachedVerseNumber.ReplaceAllString(verseBlock, "$1 $2$3")
+			if hasCommentary {
+				entry.Text += "\n\n" + commentary
+			}
 		}
 		p := &Passage{Ref: ref, Text: entry.Text}
 		c.byVerse[ref] = p

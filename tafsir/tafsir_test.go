@@ -78,6 +78,14 @@ func TestIbnKathirVerseSpacing(t *testing.T) {
 				t.Errorf("verse %d is not on its own line: %q", i+42, lines[i])
 			}
 		}
+		commentary := collection.Get(2, 61)
+		if commentary == nil {
+			t.Fatal("missing Ibn Kathir passage for 2:61")
+		}
+		const numberedList = "(1)a man who was killed by a Prophet or who killed a Prophet, (2)an unjust ruler and (3)one who mutilates"
+		if !strings.Contains(commentary.Text, numberedList) {
+			t.Error("numbered commentary list at 2:61 was reformatted")
+		}
 		return
 	}
 	t.Fatal("missing Ibn Kathir edition")
