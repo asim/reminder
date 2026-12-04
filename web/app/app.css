@@ -143,6 +143,11 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+/* Keep field focus on the control edge instead of drawing a second border outside it. */
+:where(input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset]), select, textarea):focus-visible {
+  outline-offset: -2px;
+}
+
 .skip-link {
   position: fixed;
   top: 0.5rem;
