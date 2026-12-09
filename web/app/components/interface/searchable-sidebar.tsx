@@ -22,6 +22,7 @@ type SearchableSidebarProps = {
 export function SearchableSidebar(props: SearchableSidebarProps) {
   const { items, searchPlaceholder, actions } = props;
   const [search, setSearch] = useState('');
+  const [searchPointerFocus, setSearchPointerFocus] = useState(false);
 
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
@@ -56,15 +57,20 @@ export function SearchableSidebar(props: SearchableSidebarProps) {
           }
         )}
       >
-        <div className='pl-7 pr-4 border-b border-gray-200 relative sticky top-0 bg-white flex items-center gap-2'>
+        <div className='sidebar-search pl-7 pr-4 border-b border-gray-200 relative sticky top-0 bg-white flex items-center gap-2'>
           <Search
             size={15}
             className='absolute left-5 top-1/2 -translate-y-1/2 text-gray-500'
           />
           <input
             type='text'
+            aria-label={searchPlaceholder}
             placeholder={searchPlaceholder}
-            className='px-4 py-2 focus:outline-none text-sm min-w-0 w-full'
+            className='px-4 py-2 text-sm min-w-0 w-full'
+            data-pointer-focus={searchPointerFocus || undefined}
+            onPointerDown={() => setSearchPointerFocus(true)}
+            onPointerCancel={() => setSearchPointerFocus(false)}
+            onBlur={() => setSearchPointerFocus(false)}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
