@@ -148,6 +148,13 @@
   outline-offset: -2px;
 }
 
+.sidebar-search:has(> input:focus-visible:not([data-pointer-focus])) {
+  border-bottom-color: currentColor;
+}
+.sidebar-search > input:focus {
+  outline: none;
+}
+
 .skip-link {
   position: fixed;
   top: 0.5rem;
